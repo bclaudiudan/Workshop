@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mechanical_Rosemount Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a22;
+    --card: #1c2130;
+    --border: #2a3044;
+    --accent: #00d4aa;
+    --accent2: #4f8ef7;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e8ecf4;
+    --muted: #6b7a99;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100; background: var(--bg);
+  }
+  .logo { font-family: var(--mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; }
+  .logo span { color: var(--muted); }
+  .progress-wrap { display: flex; align-items: center; gap: 12px; }
+  .progress-bar { width: 200px; height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
+  .progress-text { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* ── PRODUCT NAV ── */
+  .product-nav {
+    display: flex; gap: 6px; padding: 1rem 2rem;
+    overflow-x: auto; border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .product-nav::-webkit-scrollbar { display: none; }
+  .pnav-btn {
+    font-family: var(--mono); font-size: 11px; padding: 6px 14px;
+    border: 1px solid var(--border); border-radius: 4px;
+    background: transparent; color: var(--muted); cursor: pointer;
+    white-space: nowrap; transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .pnav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pnav-btn.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 500; }
+  .pnav-btn.done { border-color: var(--accent); color: var(--accent); }
+  .pnav-btn.done::after { content: ' ✓'; }
+
+  /* ── MAIN ── */
+  main { max-width: 780px; margin: 0 auto; padding: 2rem; }
+
+  /* ── PRODUCT HEADER ── */
+  .product-header {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .product-badge {
+    font-family: var(--mono); font-size: 22px; font-weight: 500;
+    color: var(--accent); min-width: 90px;
+    line-height: 1;
+  }
+  .product-desc { font-size: 14px; color: var(--muted); line-height: 1.5; }
+  .product-desc strong { color: var(--text); font-weight: 500; }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .question-card.answered { border-color: var(--accent)22; }
+
+  .q-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+  }
+  .q-num { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .q-diff {
+    font-family: var(--mono); font-size: 10px; padding: 2px 8px;
+    border-radius: 3px; letter-spacing: 0.06em;
+  }
+  .diff-easy { background: #00d4aa18; color: var(--accent); border: 1px solid var(--accent)44; }
+  .diff-medium { background: #f59e0b18; color: var(--warn); border: 1px solid var(--warn)44; }
+  .diff-hard { background: #ef444418; color: var(--danger); border: 1px solid var(--danger)44; }
+
+  .q-text { font-size: 15px; font-weight: 400; line-height: 1.55; margin-bottom: 1.25rem; color: var(--text); }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .options { grid-template-columns: 1fr; } }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: left; cursor: pointer;
+    font-family: var(--sans); font-size: 13px; color: var(--text);
+    transition: all 0.15s; line-height: 1.4;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent2); color: var(--text); }
+  .option-letter {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    min-width: 16px; padding-top: 1px;
+  }
+  .option-btn.correct { background: #00d4aa18; border-color: var(--accent); color: var(--text); }
+  .option-btn.correct .option-letter { color: var(--accent); }
+  .option-btn.wrong { background: #ef444418; border-color: var(--danger); color: var(--muted); }
+  .option-btn:disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 12px; padding: 12px 14px;
+    background: var(--surface); border-left: 2px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    font-size: 13px; color: var(--muted); line-height: 1.55;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .explanation strong { color: var(--text); }
+
+  /* ── SCORE FOOTER ── */
+  .score-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg); border-top: 1px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+  }
+  .score-nums { font-family: var(--mono); font-size: 14px; }
+  .score-nums .score-val { color: var(--accent); font-size: 20px; }
+  .score-nums .score-tot { color: var(--muted); }
+  .score-label { font-size: 12px; color: var(--muted); }
+  .next-btn {
+    background: var(--accent); color: #000; border: none;
+    padding: 8px 20px; border-radius: 4px; font-family: var(--mono);
+    font-size: 12px; cursor: pointer; letter-spacing: 0.06em;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .next-btn.show { opacity: 1; pointer-events: auto; }
+
+  /* ── SUMMARY PANEL ── */
+  .summary {
+    display: none; text-align: center;
+    padding: 3rem 2rem 6rem;
+  }
+  .summary.show { display: block; }
+  .summary-title { font-family: var(--mono); font-size: 32px; color: var(--accent); margin-bottom: 8px; }
+  .summary-sub { color: var(--muted); font-size: 15px; margin-bottom: 2.5rem; }
+  .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 2rem; }
+  .summary-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.25rem 1rem;
+  }
+  .summary-card .val { font-family: var(--mono); font-size: 24px; color: var(--accent); }
+  .summary-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .restart-btn {
+    background: transparent; border: 1px solid var(--accent);
+    color: var(--accent); padding: 10px 28px; border-radius: 4px;
+    font-family: var(--mono); font-size: 13px; cursor: pointer;
+    letter-spacing: 0.06em;
+  }
+  .restart-btn:hover { background: var(--accent)18; }
+
+  /* print hint */
+  .print-hint {
+    margin-top: 2.5rem; font-size: 12px; color: var(--muted);
+    font-family: var(--mono);
+  }
+  .print-hint a { color: var(--accent2); text-decoration: none; }
+
+  pb { margin-bottom: 6rem; display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">ROSEMOUNT<span>/</span>MECHANICAL WORKSHOP QUIZ</div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text" id="progressText">0 / 35</div>
+  </div>
+</header>
+
+<nav class="product-nav" id="productNav"></nav>
+
+<main id="mainContent"></main>
+
+<div class="score-bar">
+  <div>
+    <div class="score-nums"><span class="score-val" id="scoreVal">0</span><span class="score-tot"> / 0</span></div>
+    <div class="score-label">score</div>
+  </div>
+  <button class="next-btn" id="nextBtn" onclick="nextProduct()">NEXT PRODUCT →</button>
+</div>
+
+<script>
+const PRODUCTS = [
+  {
+    id: "2120",
+    label: "2120",
+    fullName: "Rosemount 2120",
+    desc: "<strong>Vibrating fork level switch</strong> — liquid point detection, no moving parts, heartbeat LED, SIL 2 rated. Ideal for pump protection and high/low alarms.",
+    questions: [
+      {
+        q: "What physical principle does the Rosemount 2120 use to detect liquid level?",
+        opts: ["Float buoyancy", "Tuning fork frequency change", "Capacitance shift", "Hydrostatic pressure"],
+        ans: 1, diff: "easy",
+        exp: "A piezo-electric crystal oscillates the forks at their natural frequency. When liquid contacts the forks, the resonant frequency changes — that shift triggers the output state change."
+      },
+      {
+        q: "The 2120's 'heartbeat' LED flashes when the output is in which state?",
+        opts: ["Fault / alarm", "Power-up self-test", "Output OFF (dry)", "Output ON (wet)"],
+        ans: 2, diff: "easy",
+        exp: "The LED flashes to show the device is healthy and the output is OFF (dry). A solid LED indicates the output has switched ON (wet). No LED activity at all indicates a fault."
+      },
+      {
+        q: "Which of these process conditions does the 2120 handle without issue?",
+        opts: ["Very high viscosity > 10,000 cP", "Foaming liquids", "Cryogenic temperatures below -70 °C", "Solid bulk material"],
+        ans: 1, diff: "medium",
+        exp: "The 2120 is virtually unaffected by foam — the fork does not detect foam as a liquid because foam has insufficient density to shift the resonant frequency significantly."
+      },
+      {
+        q: "What is the maximum probe extension length available on the 2120?",
+        opts: ["500 mm", "1 m", "4 m (157.5 in.)", "10 m"],
+        ans: 2, diff: "medium",
+        exp: "Extensions are available up to 157.5 inches (4 m), making the 2120 suitable for tall vessels or installations requiring the sensor to reach a specific level point."
+      },
+      {
+        q: "A technician wants to test the 2120 in situation without removing it from the process. Which feature enables this?",
+        opts: ["Remote HART proof-test command", "Magnetic test point on the housing", "Inline bypass valve", "WirelessHART connection"],
+        ans: 1, diff: "hard",
+        exp: "The magnetic test point allows a functional test by holding a magnet near the housing, which trips the output — confirming the relay and wiring are alive without opening the process. No tools or process interruption required."
+      }
+    ]
+  },
+  {
+    id: "2130",
+    label: "2130",
+    fullName: "Rosemount 2130",
+    desc: "<strong>Enhanced vibrating fork switch</strong> — tough conditions and safety-critical environments. SIL 2 certified, independently certified by Exida, high-temperature variants available.",
+    questions: [
+      {
+        q: "What is the maximum SIL rating the Rosemount 2130 is certified to?",
+        opts: ["SIL 1", "SIL 2 only", "SIL 2 certified, SIL 3 capable", "SIL 4"],
+        ans: 2, diff: "easy",
+        exp: "The 2130 is independently certified to SIL 2 by Exida per IEC 61508. It is also SIL 3 capable — meaning it can be used in SIL 3 loops with the appropriate architectural constraints."
+      },
+      {
+        q: "How does the 2130 differ from the 2120 in terms of housing options?",
+        opts: ["Only glass-filled nylon", "Aluminum or 316 SST (no nylon option)", "Polypropylene or HDPE", "Same options as the 2120"],
+        ans: 1, diff: "easy",
+        exp: "The 2130 is available in aluminum or 316 stainless steel housings. The glass-filled nylon housing is only available on the 2120, reflecting the 2130's positioning for tougher and safety-critical environments."
+      },
+      {
+        q: "The 2130 includes a thermal tube variant. What application does this address?",
+        opts: ["High-viscosity liquids", "High-temperature applications isolating electronics from process heat", "Cryogenic service", "Hygienic / food-grade requirements"],
+        ans: 1, diff: "medium",
+        exp: "The thermal tube (option code E) creates a heat break between the hot process and the electronics head, extending the operating range for high-temperature applications without requiring a remote head."
+      },
+      {
+        q: "Which output type is available on the 2130 but NOT on the basic 2120?",
+        opts: ["PNP / PLC output", "Fault + alarm dual relay (2 × SPCO)", "NAMUR output", "8/16 mA current output"],
+        ans: 1, diff: "medium",
+        exp: "The 2130 offers a Fault + Alarm (2 × SPCO) relay option, providing two separate output channels — one for the level alarm and one for a fault signal. This is important for SIL-rated installations requiring independent fault signalling."
+      },
+      {
+        q: "For a SIL-certified 2130 installation, what must be appended to the model code to invoke the safety certification documentation?",
+        opts: ["Adding option code /SIL", "Appending QT at the end of the model code", "No change — all 2130s are SIL certified by default", "Selecting NAMUR output"],
+        ans: 1, diff: "hard",
+        exp: "Appending 'QT' at the end of the model code invokes the SIL certification documentation pack from Emerson. For example: 2130 L A 2 E S 9 NN B A 0000 1 NA Q8 QT."
+      }
+    ]
+  },
+  {
+    id: "2140",
+    label: "2140",
+    fullName: "Rosemount 2140",
+    desc: "<strong>World's first wired HART vibrating fork level detector</strong> — smart diagnostics, remote proof-testing, SIL 2. Designed for overfill prevention and safety systems.",
+    questions: [
+      {
+        q: "What makes the 2140 unique compared to the 2120 and 2130?",
+        opts: ["It uses ultrasonic measurement", "It is the world's first wired HART vibrating fork level detector", "It is wireless only", "It measures continuous level, not point level"],
+        ans: 1, diff: "easy",
+        exp: "The 2140 uses HART communication, which the 2120 and 2130 do not. HART enables remote configuration, diagnostics read-back, and remote proof-testing from the control room — a major step up in safety management."
+      },
+      {
+        q: "Which proof-test capability is exclusive to the 2140:SIS variant?",
+        opts: ["Local magnetic test point", "Visual heartbeat LED check", "Remote partial proof-test from the control room", "Manual fork immersion test"],
+        ans: 2, diff: "easy",
+        exp: "Only the 2140:SIS supports a fully integrated remote partial proof-test, which can be triggered from the control room while the device remains in process. This avoids the need to physically access the instrument during proof-testing."
+      },
+      {
+        q: "The 2140 has a built-in learning function. What does this do?",
+        opts: ["Automatically selects the correct probe length", "Learns the liquid density to optimise the switching point", "Pairs with AMS wirelessly during commissioning", "Stores historical level events to onboard memory"],
+        ans: 1, diff: "medium",
+        exp: "The 2140 allows pre-selection of a liquid density range and has a learning function that optimises the switching point for the specific medium it encounters in-service, reducing false trips from density variation."
+      },
+      {
+        q: "The high-temperature variant of the 2140 operates down to which minimum temperature?",
+        opts: ["-40 °C", "-55 °C", "-70 °C", "-100 °C"],
+        ans: 2, diff: "medium",
+        exp: "The high-temperature configuration of the 2140 supports a process temperature range of -70 °C to +260 °C, making it suitable for cryogenic and elevated-temperature applications. The standard range is -40 °C to +180 °C."
+      },
+      {
+        q: "A plant engineer wants to use the 2140's diagnostics to detect a build-up on the fork without shutting down the process. Which feature enables this?",
+        opts: ["Frequency profiling via smart diagnostics suite", "WirelessHART polling at 1-minute intervals", "Physical inspection via inspection window", "Pressure bleed-off valve"],
+        ans: 0, diff: "hard",
+        exp: "The optional smart diagnostics suite includes frequency profiling, which tracks the resonant frequency continuously. A shift in the dry-state frequency over time is a strong indicator of coating or build-up on the fork — detectable remotely before it causes a spurious trip."
+      }
+    ]
+  },
+  {
+    id: "2160",
+    label: "2160",
+    fullName: "Rosemount 2160",
+    desc: "<strong>Wireless vibrating fork level detector</strong> — WirelessHART, battery-powered, 10-year battery life, no cable runs. All the fork reliability, none of the wiring cost.",
+    questions: [
+      {
+        q: "What communication protocol does the Rosemount 2160 use?",
+        opts: ["Foundation Fieldbus", "Bluetooth 5.0", "WirelessHART (IEC 62591)", "Zigbee"],
+        ans: 2, diff: "easy",
+        exp: "The 2160 communicates via WirelessHART, the wireless version of the HART protocol standardised as IEC 62591. This allows it to integrate into existing HART infrastructures without running new signal cables."
+      },
+      {
+        q: "How long can the 2160's battery last at a 1-minute update rate?",
+        opts: ["6 months", "2 years", "5 years", "Up to 10 years"],
+        ans: 3, diff: "easy",
+        exp: "The 2160 uses a replaceable Lithium-Thionyl Chloride power module and can operate for up to 10 years at a 1-minute update rate — making it genuinely fit-and-forget for many level alarm applications."
+      },
+      {
+        q: "Which feature of the 2160 supports hygienic applications?",
+        opts: ["ECTFE-coated probe", "Fork shape optimised for hand-polishing to hygienic standards", "Tri-Clamp connection only", "Automatic CIP cycle detection"],
+        ans: 1, diff: "medium",
+        exp: "The 2160's fast-drip fork design is optimised for hand-polishing to meet hygienic requirements, and the design avoids crevices. Combined with Tri-Clamp connections, it suits food, beverage, and pharmaceutical applications."
+      },
+      {
+        q: "A process engineer is concerned about false switching due to liquid splashing. What 2160 feature addresses this?",
+        opts: ["Mechanical vibration dampener on the probe", "Software-adjustable switching delay", "Dual-fork redundancy", "Automatic density compensation"],
+        ans: 1, diff: "medium",
+        exp: "The 2160 includes a software-adjustable switching delay that prevents false output changes caused by liquid splashing or turbulence. The delay is configurable via a field communicator or AMS Device Manager."
+      },
+      {
+        q: "Why would you choose the wired 2130 over the wireless 2160 for a safety-critical overfill application?",
+        opts: ["The 2130 has a longer probe extension option", "Only the wired 2130 can use a thermal tube", "SIL certification is not available on the wireless 2160", "The 2130 is cheaper"],
+        ans: 2, diff: "hard",
+        exp: "The 2160 wireless model does not carry SIL certification — safety-critical overfill applications per IEC 61511 require a SIL-rated device with deterministic response. For SIL loops, the 2130 or 2140:SIS wired models are the correct choice."
+      }
+    ]
+  },
+  {
+    id: "5300",
+    label: "5300",
+    fullName: "Rosemount 5300 GWR",
+    desc: "<strong>Guided Wave Radar level transmitter</strong> — probe-guided microwave pulse, continuous level + interface, SIL 2, ideal for foam, low dielectric, and confined spaces.",
+    questions: [
+      {
+        q: "What is the fundamental difference between Guided Wave Radar and non-contacting radar?",
+        opts: ["GWR uses ultrasound, non-contacting uses microwaves", "GWR sends the signal down a probe in contact with the media", "GWR can only measure liquids, not solids", "GWR requires a higher dielectric constant than non-contacting"],
+        ans: 1, diff: "easy",
+        exp: "In Guided Wave Radar, the microwave pulse travels down a probe immersed in the process. This keeps the signal close to the product surface and produces strong, stable echoes — even in challenging conditions where a free-space radar beam would be lost."
+      },
+      {
+        q: "Which probe type on the 5300 is best suited for a narrow standpipe or bypass chamber?",
+        opts: ["Flexible twin lead", "Coaxial probe", "Rigid single lead", "PTFE-coated single lead"],
+        ans: 1, diff: "easy",
+        exp: "The coaxial probe confines the microwave signal between an inner rod and an outer tube, making it ideal for narrow bypass chambers, standpipes, or applications where the signal would otherwise be affected by the vessel wall geometry."
+      },
+      {
+        q: "The 5300 has a 'verification reflector' feature. What does it enable?",
+        opts: ["Calibration using a known reference reflector for remote proof-testing", "Auto-detection of probe fouling", "Automatic probe length measurement during commissioning", "Calculation of liquid density from signal strength"],
+        ans: 0, diff: "medium",
+        exp: "The optional verification reflector is a fixed reference point on the probe. By comparing the measured position of this reflector against its known position, the 5300 can perform a remote proof-test — TÜV-approved and WHG-compliant for overfill prevention."
+      },
+      {
+        q: "Why does GWR perform reliably on low-dielectric products such as LPG or light hydrocarbons?",
+        opts: ["The probe amplifies the signal electrically before transmission", "The guided signal stays in contact with the medium and does not rely on a strong surface reflection", "Low-dielectric products are less affected by temperature variation", "The coaxial probe creates a capacitance measurement as a backup"],
+        ans: 1, diff: "medium",
+        exp: "Free-space radar struggles with low-dielectric media (εr < 2) because the surface reflection is very weak. GWR overcomes this by keeping the signal guided along the probe — the echo is always present regardless of the dielectric constant."
+      },
+      {
+        q: "On the 5300 used for oil/water interface measurement, what is the minimum dielectric constant required for the upper (oil) layer for reliable interface detection?",
+        opts: ["εr ≥ 1.4", "εr ≥ 1.7", "εr ≥ 2.0", "εr ≥ 3.0"],
+        ans: 1, diff: "hard",
+        exp: "For reliable interface measurement, Emerson's guidance requires the upper layer (typically hydrocarbon) to have a dielectric constant of at least 1.7. Below this, the surface reflection from the upper layer may be too weak for the instrument to distinguish from the interface reflection."
+      }
+    ]
+  },
+  {
+    id: "5408",
+    label: "5408",
+    fullName: "Rosemount 5408",
+    desc: "<strong>Non-contacting FMCW radar</strong> — 2-wire, liquid and solids, up to 150 m range, Smart Echo Supervision™. The flagship free-space radar for demanding applications.",
+    questions: [
+      {
+        q: "What does FMCW stand for, and why does it matter for the 5408?",
+        opts: ["Frequency Modulated Continuous Wave — provides superior measurement precision", "Fast Microwave Channel Wave — faster update rate than pulsed radar", "Field Modulated Carrier Waveform — reduces power consumption", "Frequency Multiplexed Continuous Waveform — allows multiple outputs"],
+        ans: 0, diff: "easy",
+        exp: "FMCW (Frequency Modulated Continuous Wave) continuously transmits a signal with increasing frequency. By comparing transmitted and received frequencies, very precise distance measurements are possible — far more accurate than traditional pulsed radar, with better noise immunity."
+      },
+      {
+        q: "The 5408 is described as a 'two-wire' device. What does this mean in practical terms?",
+        opts: ["It uses two separate coaxial antenna feeds", "Power and signal share the same 4–20 mA loop — no separate power supply needed", "It requires two independent cable entries", "It supports dual-channel redundant measurement"],
+        ans: 1, diff: "easy",
+        exp: "Two-wire (loop-powered) means the 4–20 mA signal loop also powers the transmitter. This greatly simplifies installation — no separate power cable required, lower cost, and compatibility with standard IS barriers and marshalling panels."
+      },
+      {
+        q: "What is Smart Echo Supervision™ on the 5408 designed to prevent?",
+        opts: ["Condensation inside the antenna", "False level readings caused by internal vessel obstructions or agitators", "Antenna corrosion from aggressive vapours", "Over-range errors on very tall vessels"],
+        ans: 1, diff: "medium",
+        exp: "Smart Echo Supervision™ tracks all echoes in the vessel — including those from agitators, nozzles, heating coils, and other obstructions — and dynamically identifies them as false echoes, ensuring the transmitter locks onto the true product surface."
+      },
+      {
+        q: "What is the maximum measurement range of the 5408 in standard (non-SIS safety mode) operation?",
+        opts: ["30 m", "75 m", "150 m", "300 m"],
+        ans: 2, diff: "medium",
+        exp: "The 5408 has a measurement range of up to 150 m (492 ft) in standard operation. Note that in safety mode (5408:SIS), the range is restricted to 25 m — a common exam/application trap."
+      },
+      {
+        q: "A 5408 is installed above a reactor with heavy foam and condensation on the antenna. Which antenna type would you specify to maintain signal integrity?",
+        opts: ["Standard cone antenna", "Parabolic antenna", "Process seal antenna with PTFE lens", "Horn antenna"],
+        ans: 2, diff: "hard",
+        exp: "The process seal antenna has all wetted parts in PTFE, which is chemically resistant and non-stick. Combined with the PTFE lens design, it resists build-up from foam and condensation far better than a standard cone, maintaining echo quality in aggressive environments."
+      }
+    ]
+  },
+  {
+    id: "3408",
+    label: "3408",
+    fullName: "Rosemount 3408",
+    desc: "<strong>Versatile non-contacting radar</strong> — small nozzles, open-air (ATAP), optional Bluetooth + WirelessHART, SIL 2. Designed for ease-of-use and flexible installation.",
+    questions: [
+      {
+        q: "What does ATAP stand for on the 3408, and what type of installation is it designed for?",
+        opts: ["Advanced Tracking Antenna Protocol — marine applications", "Atmospheric Temperature and Atmospheric Pressure — open-air installations without a process vessel", "Anti-Turbulence Antenna Pattern — agitated tanks", "Automatic Threshold Adjustment Protocol — foam applications"],
+        ans: 1, diff: "easy",
+        exp: "ATAP (Atmospheric Temperature and Atmospheric Pressure) is a bracket-mounted lens antenna variant of the 3408 designed for open-air, non-pressurised installations — such as open channels, sumps, basins, or above-ground storage tanks without flanged nozzles."
+      },
+      {
+        q: "What is the smallest process connection nozzle size the 3408 lens antenna can fit?",
+        opts: ["2 inch", "1.5 inch", "1 inch", "¾ inch"],
+        ans: 3, diff: "easy",
+        exp: "The 3408 lens antenna is designed for very small process fittings — down to ¾ inch — making it ideal for tanks and vessels with restricted nozzle access where a larger parabolic or cone antenna could not be used."
+      },
+      {
+        q: "How does the 3408 differ from the 5408 in terms of primary application scope?",
+        opts: ["The 3408 is for solids only; the 5408 is for liquids only", "The 5408 covers liquids and solids up to 150 m; the 3408 targets liquid/slurry in general process and smaller installations", "The 3408 uses GWR; the 5408 uses FMCW", "They are identical — only the housing differs"],
+        ans: 1, diff: "medium",
+        exp: "The 5408 is the high-end instrument covering liquids, solids, and interface up to 150 m with advanced FMCW. The 3408 targets general process liquid/slurry applications, prioritising versatility, small nozzle compatibility, and easy commissioning over maximum range or solids performance."
+      },
+      {
+        q: "A technician wants to commission a 3408 without a handheld HART communicator. What option enables this?",
+        opts: ["WirelessHART polling from the control room", "Optional Bluetooth connectivity using a mobile device and the Emerson app", "Onboard commissioning wizard via the display buttons", "Auto-commissioning via NFC tag on the housing"],
+        ans: 1, diff: "medium",
+        exp: "The 3408 supports optional Bluetooth wireless technology, allowing configuration and maintenance using a Bluetooth-enabled device and the Emerson AMS or Device Configurator app — without a physical HART communicator or control room connection."
+      },
+      {
+        q: "The 3408 datasheet lists a standard accuracy of ±2 mm and an ultra-accuracy option of ±1 mm. Which antenna configuration is NOT available with the ultra-accuracy option?",
+        opts: ["Process seal antenna", "Cone antenna", "Parabolic antenna", "ATAP lens antenna"],
+        ans: 3, diff: "hard",
+        exp: "The ultra-accuracy (±1 mm) performance class is not available with the ATAP lens antenna, which is designed for atmospheric open-air use. The ATAP variant is limited to standard accuracy (±3 mm for the WirelessHART model, ±2 mm for wired), as open-air measurement geometry does not support the tighter tolerances of the ultra-accuracy configuration."
+      }
+    ]
+  }
+];
+
+// ── STATE ──
+let currentProduct = 0;
+let answered = [];   // per-question: null / true / false
+let scores = [];     // per product
+let totalAnswered = 0;
+let totalCorrect = 0;
+
+function initState() {
+  answered = PRODUCTS.map(p => p.questions.map(() => null));
+  scores = PRODUCTS.map(() => ({ correct: 0, total: 0 }));
+  totalAnswered = 0;
+  totalCorrect = 0;
+}
+initState();
+
+// ── BUILD NAV ──
+function buildNav() {
+  const nav = document.getElementById('productNav');
+  nav.innerHTML = PRODUCTS.map((p, i) => {
+    const allDone = answered[i].every(a => a !== null);
+    return `<button class="pnav-btn ${i === currentProduct ? 'active' : ''} ${allDone && i !== currentProduct ? 'done' : ''}" onclick="goProduct(${i})">${p.label}</button>`;
+  }).join('');
+}
+
+// ── BUILD PRODUCT VIEW ──
+function buildProduct(idx) {
+  const p = PRODUCTS[idx];
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="product-header">
+      <div class="product-badge">${p.label}</div>
+      <div class="product-desc"><div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);letter-spacing:.08em;margin-bottom:4px">${p.fullName.toUpperCase()}</div>${p.desc}</div>
+    </div>
+    ${p.questions.map((q, qi) => buildQuestion(idx, qi)).join('')}
+    <pb></pb>
+  `;
+  updateProgress();
+  updateNextBtn();
+}
+
+function buildQuestion(pi, qi) {
+  const q = PRODUCTS[pi].questions[qi];
+  const state = answered[pi][qi];
+  const letters = ['A','B','C','D'];
+  const diffClass = q.diff === 'easy' ? 'diff-easy' : q.diff === 'medium' ? 'diff-medium' : 'diff-hard';
+  return `
+    <div class="question-card ${state !== null ? 'answered' : ''}" id="qcard-${pi}-${qi}">
+      <div class="q-meta">
+        <span class="q-num">Q${qi + 1}</span>
+        <span class="q-diff ${diffClass}">${q.diff.toUpperCase()}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, oi) => {
+          let cls = '';
+          if (state !== null) {
+            if (oi === q.ans) cls = 'correct';
+            else if (state === false && oi === q._chosen) cls = 'wrong';
+          }
+          return `<button class="option-btn ${cls}" id="opt-${pi}-${qi}-${oi}" 
+            onclick="answer(${pi},${qi},${oi})" ${state !== null ? 'disabled' : ''}>
+            <span class="option-letter">${letters[oi]}</span>${opt}
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="explanation ${state !== null ? 'show' : ''}" id="exp-${pi}-${qi}">
+        <strong>${state === true ? '✓ Correct.' : state === false ? '✗ Not quite.'  : ''}</strong> ${q.exp}
+      </div>
+    </div>
+  `;
+}
+
+// ── ANSWER ──
+function answer(pi, qi, chosen) {
+  if (answered[pi][qi] !== null) return;
+  const q = PRODUCTS[pi].questions[qi];
+  const correct = chosen === q.ans;
+  q._chosen = chosen;
+  answered[pi][qi] = correct;
+  totalAnswered++;
+  if (correct) { totalCorrect++; scores[pi].correct++; }
+  scores[pi].total++;
+
+  // update DOM without full rebuild
+  const card = document.getElementById(`qcard-${pi}-${qi}`);
+  card.classList.add('answered');
+  q.opts.forEach((_, oi) => {
+    const btn = document.getElementById(`opt-${pi}-${qi}-${oi}`);
+    btn.disabled = true;
+    if (oi === q.ans) btn.classList.add('correct');
+    else if (!correct && oi === chosen) btn.classList.add('wrong');
+  });
+  const exp = document.getElementById(`exp-${pi}-${qi}`);
+  exp.classList.add('show');
+  exp.innerHTML = `<strong>${correct ? '✓ Correct.' : '✗ Not quite.'}</strong> ${q.exp}`;
+
+  document.getElementById('scoreVal').textContent = totalCorrect;
+  document.querySelector('.score-tot').textContent = ` / ${totalAnswered}`;
+  updateProgress();
+  updateNextBtn();
+  buildNav();
+}
+
+function updateProgress() {
+  const total = PRODUCTS.reduce((s, p) => s + p.questions.length, 0);
+  const done = answered.flat().filter(a => a !== null).length;
+  document.getElementById('progressFill').style.width = `${(done/total)*100}%`;
+  document.getElementById('progressText').textContent = `${done} / ${total}`;
+}
+
+function updateNextBtn() {
+  const allDone = answered[currentProduct].every(a => a !== null);
+  const btn = document.getElementById('nextBtn');
+  if (allDone) {
+    btn.classList.add('show');
+    if (currentProduct === PRODUCTS.length - 1) {
+      btn.textContent = 'SEE RESULTS →';
+    } else {
+      btn.textContent = 'NEXT PRODUCT →';
+    }
+  } else {
+    btn.classList.remove('show');
+  }
+}
+
+function goProduct(idx) {
+  currentProduct = idx;
+  buildNav();
+  buildProduct(idx);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextProduct() {
+  if (currentProduct < PRODUCTS.length - 1) {
+    goProduct(currentProduct + 1);
+  } else {
+    showSummary();
+  }
+}
+
+function showSummary() {
+  const main = document.getElementById('mainContent');
+  const pct = Math.round((totalCorrect / 35) * 100);
+  let grade = '';
+  if (pct >= 90) grade = 'Expert 🏆';
+  else if (pct >= 70) grade = 'Proficient';
+  else if (pct >= 50) grade = 'Developing';
+  else grade = 'Keep learning';
+
+  const productRows = PRODUCTS.map(p => {
+    const s = scores[PRODUCTS.indexOf(p)];
+    return `<div class="summary-card"><div class="val">${s.correct}/${s.total}</div><div class="lbl">${p.label}</div></div>`;
+  }).join('');
+
+  main.innerHTML = `<div class="summary show">
+    <div class="summary-title">${pct}%</div>
+    <div class="summary-sub">${totalCorrect} correct out of 35 — ${grade}</div>
+    <div class="summary-grid">${productRows}</div>
+    <button class="restart-btn" onclick="restart()">RESTART QUIZ</button>
+    <div class="print-hint">Acest quiz a fost realizat pentru Rosemount Workshop CLUJ.<br>Multumim pentru prezenta!.</div>
+  </div><pb></pb>`;
+  document.getElementById('nextBtn').classList.remove('show');
+  document.getElementById('productNav').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  initState();
+  document.getElementById('productNav').style.display = '';
+  currentProduct = 0;
+  document.getElementById('scoreVal').textContent = '0';
+  document.querySelector('.score-tot').textContent = ' / 0';
+  buildNav();
+  buildProduct(0);
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── INIT ──
+buildNav();
+buildProduct(0);
+</script>
+</body>
+</html>
